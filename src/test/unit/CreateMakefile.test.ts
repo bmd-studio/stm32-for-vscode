@@ -7,6 +7,7 @@ import createMakefile, {
 import { suite, test } from 'mocha';
 
 import MakeInfo from '../../types/MakeInfo';
+import { parseConfigfile } from '../../configuration/stm32Config';
 import { expect } from 'chai';
 
 // TODO: add library testing in the mix. 
@@ -47,6 +48,31 @@ suite('CreateMakefile', () => {
     const makefileOutput = createMakefile(makeInfo);
     expect(makefileOutput).to.contain(customMakefileRules[0].command);
     expect(makefileOutput).to.contain(customMakefileRules[0].rule);
+  });
+
+  test('formats YAML array rules as ordered tab-prefixed recipe lines', () => {
+    const config = parseConfigfile(`customMakefileRules:
+  - command: myRule
+    dependsOn: dependency
+    rule:
+      - echo "AAAA"
+      - echo "BBBB"
+      - echo "AAAA"
+`);
+    const makeInfo = new MakeInfo();
+    makeInfo.customMakefileRules = config.customMakefileRules;
+    const makefileOutput = createMakefile(makeInfo);
+    expect(makefileOutput).to.contain('myRule: dependency\n\techo "AAAA"\n\techo "BBBB"\n\techo "AAAA"');
+  });
+
+  test('keeps string rules unchanged', () => {
+    const config = parseConfigfile(`customMakefileRules:
+  - command: myRule
+    rule: echo hello
+`);
+    const makeInfo = new MakeInfo();
+    makeInfo.customMakefileRules = config.customMakefileRules;
+    expect(createMakefile(makeInfo)).to.contain('myRule: \n\techo hello\n');
   });
 
 });

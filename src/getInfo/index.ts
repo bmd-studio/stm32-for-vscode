@@ -148,13 +148,15 @@ export async function getInfo(location: string): Promise<MakeInfo> {
   ] = await Promise.all([sourceFilePromise, headerFilePromise]);
 
 
-  const filteredSourceFiles = Micromatch.not(indiscriminateSourceFileList, projectConfiguration.excludes);
-  const filteredHeaderFiles = Micromatch.not(indiscriminateHeaderFileList, projectConfiguration.excludes);
+  const filterExcludes = (files: string[]): string[] => projectConfiguration.excludes.length
+    ? Micromatch.not(files, projectConfiguration.excludes) : files;
+  const filteredSourceFiles = filterExcludes(indiscriminateSourceFileList);
+  const filteredHeaderFiles = filterExcludes(indiscriminateHeaderFileList);
 
   const sortedSourceFiles = sortFiles(filteredSourceFiles);
   const includeDirectories = getIncludeDirectoriesFromFileList(filteredHeaderFiles);
   const regularIncludeDirectories = getNonGlobIncludeDirectories(combinedHeaderFiles);
-  const filteredIncludeDirectories = Micromatch.not(regularIncludeDirectories, projectConfiguration.excludes);
+  const filteredIncludeDirectories = filterExcludes(regularIncludeDirectories);
 
   let cDefinitionsFromFile: string[] = [];
   let cxxDefinitionsFromFile: string[] = [];

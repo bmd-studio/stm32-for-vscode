@@ -111,13 +111,14 @@ function customMakefileRules(makeInfo: MakeInfo): string {
     return makeInfo.customMakefileRules.reduce(
       (previousString, currentValue) => {
         const { command, rule, dependsOn = '' } = currentValue;
+        const recipe = Array.isArray(rule) ? rule.join('\n\t') : rule;
         const newRule =
           `
 #######################################
 # ${command}
 #######################################
 ${command}: ${dependsOn}
-\t${rule}
+\t${recipe}
       `;
         return `${previousString}\n\n${newRule}`;
       }, '');
